@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PRODE 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --pasto-oscuro: #14532d;
+      --pasto-claro: #166534;
+      --linea-cancha: rgba(255, 255, 255, 0.14);
+      --panel-bg: rgba(8, 28, 15, 0.87);
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-borde: rgba(255, 255, 255, 0.18);
+      --texto: #f8fafc;
+      --texto-suave: #bbf7d0;
+      --acento: #22c55e;
+      --acento-hover: #16a34a;
+      --dorado: #facc15;
+      --peligro: #ef4444;
+      --blanco-btn: #f1f5f9;
+      --texto-oscuro: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      color: var(--texto);
+      /* Césped sintético: franjas alternadas + textura tipo alfombra */
+      background-color: var(--pasto-oscuro);
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.035) 0px,
+          rgba(255, 255, 255, 0.035) 36px,
+          rgba(0, 0, 0, 0.065) 36px,
+          rgba(0, 0, 0, 0.065) 72px
+        ),
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0),
+        radial-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 0);
+      background-size: auto, 12px 12px, 12px 12px;
+      background-position: 0 0, 0 0, 6px 6px;
+      overflow-x: hidden;
+    }
+
+    /* Líneas de cancha de fútbol */
+    .cancha-decor {
+      position: fixed;
+      inset: 12px;
+      border: 2px solid var(--linea-cancha);
+      border-radius: 14px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .cancha-decor::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: var(--linea-cancha);
+    }
+
+    .cancha-decor::after {
+      content: "";
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border: 2px solid var(--linea-cancha);
+      border-radius: 50%;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
+    }
+
+    /* Barra superior */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 1px solid var(--card-borde);
+      backdrop-filter: blur(8px);
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .topbar-title {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.4px;
+      text-align: center;
+      flex: 1;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-light {
+      background: var(--blanco-btn);
+      color: var(--texto-oscuro);
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--acento);
+      color: #052e16;
+      box-shadow: 0 3px 0 #15803d;
+    }
+
+    .btn-primary:hover {
+      background: var(--acento-hover);
+      color: #ffffff;
+    }
+
+    .btn-whatsapp {
+      background: #25d366;
+      color: #052e16;
+      box-shadow: 0 3px 0 #15803d;
+    }
+
+    .btn-danger {
+      background: var(--peligro);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #991b1b;
+    }
+
+    /* Panel principal */
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--card-borde);
+      backdrop-filter: blur(8px);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Inicio */
+    .hero {
+      text-align: center;
+      padding: 10px 6px 18px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #86efac;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 4px 0 6px;
+      font-size: 1.7rem;
+      font-weight: 900;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--texto-suave);
+      font-size: 0.9rem;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+      margin-top: 8px;
+    }
+
+    .menu-btn {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 16px 12px;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .menu-btn:hover {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.16);
+    }
+
+    .menu-btn:active {
+      transform: scale(0.97);
+    }
+
+    .menu-btn .icono {
+      font-size: 1.45rem;
+    }
+
+    .menu-btn.destacado {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #ffffff;
+      border-color: #86efac;
+      flex-direction: row;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+
+    /* Controles y formularios */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    select, input[type="text"], input[type="password"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--texto-oscuro);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .controls-row > * {
+      flex: 1 1 160px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--texto-suave);
+      margin-bottom: 5px;
+    }
+
+    /* Partidos */
+    .match-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-borde);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.25;
+    }
+
+    .team-local {
+      text-align: right;
+    }
+
+    .team-visit {
+      text-align: left;
+    }
+
+    .score-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 900;
+    }
+
+    .score-pill {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      min-width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .gol-input {
+      width: 48px !important;
+      height: 38px;
+      padding: 4px !important;
+      text-align: center;
+      font-size: 1rem !important;
+    }
+
+    .pts-badge {
+      grid-column: span 3;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #86efac;
+      background: rgba(21, 128, 61, 0.28);
+      border-radius: 8px;
+      padding: 3px 8px;
+    }
+
+    .total-box {
+      margin-top: 12px;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid #4ade80;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    /* Tablas */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--card-borde);
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+    }
+
+    th {
+      background: rgba(20, 83, 45, 0.95);
+      color: #ffffff;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+    }
+
+    td:first-child, th:first-child {
+      text-align: left;
+    }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      background: #0f3b1f;
+      font-weight: 800;
+      z-index: 1;
+    }
+
+    tr.clickable-row {
+      cursor: pointer;
+    }
+
+    tr.clickable-row:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .club-detalle {
+      margin-top: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-borde);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+    }
+
+    .fechas-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .fecha-chip {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* Ganadores */
+    .ganadores-banner {
+      text-align: center;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.18), rgba(34, 197, 94, 0.22), rgba(250, 204, 21, 0.18));
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: var(--dorado);
+      letter-spacing: 0.6px;
+    }
+
+    .winner-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-borde);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .winner-card.reciente {
+      border-color: var(--dorado);
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(255, 255, 255, 0.06));
+      padding: 15px;
+    }
+
+    .winner-foto {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .winner-card.reciente .winner-foto {
+      width: 98px;
+      height: 98px;
+      border-color: var(--dorado);
+      box-shadow: 0 4px 16px rgba(250, 204, 21, 0.3);
+    }
+
+    .winner-titulo {
+      font-weight: 900;
+      font-size: 1.02rem;
+      line-height: 1.25;
+    }
+
+    .winner-card.reciente .winner-titulo {
+      font-size: 1.18rem;
+      color: #fef08a;
+    }
+
+    .winner-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.25);
+      color: #fde047;
+    }
+
+    /* Acciones Pronosticar */
+    .pronosticar-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .msg-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .msg-ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid #4ade80;
+      color: #dcfce7;
+    }
+
+    .msg-err {
+      display: block;
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid #f87171;
+      color: #fee2e2;
+    }
+
+    /* Cargando */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 20, 10, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 99;
+      font-weight: 800;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #4ade80;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="cancha-decor"></div>
+
+  <div id="loading" class="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loading-text">Cargando datos de la cancha...</div>
+  </div>
+
+  <div class="app-container">
+    <!-- Barra superior dinámica -->
+    <div class="topbar">
+      <button id="btn-top-left" class="btn btn-light" onclick="onTopLeftClick()">ACTUALIZAR</button>
+      <div id="top-title" class="topbar-title">PRODE 2026</div>
+      <button id="btn-top-right" class="btn btn-danger" onclick="onTopRightClick()">SALIR</button>
+    </div>
+
+    <div class="panel">
+      <!-- 1. INICIO -->
+      <section id="view-inicio" class="view active">
+        <div class="hero">
+          <div class="hero-badge">COPA &amp; PRODE • TEMPORADA 2026</div>
+          <h1>⚽ PRODE 2026</h1>
+          <p>Fixture, resultados, tablas y pronósticos en tiempo real</p>
+        </div>
+
+        <div class="menu-grid">
+          <button class="menu-btn" onclick="abrirVista('fixture')">
+            <span class="icono">📅</span>
+            <span>FIXTURE</span>
+          </button>
+          <button class="menu-btn" onclick="abrirVista('pronosticos')">
+            <span class="icono">📊</span>
+            <span>PRONÓSTICOS</span>
+          </button>
+          <button class="menu-btn" onclick="abrirVista('proxima')">
+            <span class="icono">⏰</span>
+            <span>PRÓXIMA FECHA</span>
+          </button>
+          <button class="menu-btn" onclick="abrirVista('torneo')">
+            <span class="icono">🏟️</span>
+            <span>TORNEO</span>
+          </button>
+          <button class="menu-btn" onclick="abrirVista('tabla-gral')">
+            <span class="icono">📋</span>
+            <span>TABLA GRAL</span>
+          </button>
+          <button class="menu-btn" onclick="abrirVista('posiciones')">
+            <span class="icono">🏅</span>
+            <span>POSICIONES</span>
+          </button>
+          <button class="menu-btn" onclick="abrirVista('ganadores')">
+            <span class="icono">🏆</span>
+            <span>GANADORES</span>
+          </button>
+          <button class="menu-btn destacado" onclick="abrirVista('login')">
+            <span class="icono">✍️</span>
+            <span>PRONOSTICAR</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. FIXTURE -->
+      <section id="view-fixture" class="view">
+        <div class="controls-row">
+          <select id="select-fixture-fecha" onchange="renderFixture()"></select>
+        </div>
+        <div id="fixture-lista"></div>
+      </section>
+
+      <!-- 3. PRONÓSTICOS (COMPARATIVA) -->
+      <section id="view-pronosticos" class="view">
+        <div class="controls-row">
+          <select id="select-comp-fecha" onchange="renderComparativa()"></select>
+          <select id="select-comp-jugador" onchange="renderComparativa()"></select>
+        </div>
+        <div id="comparativa-lista"></div>
+        <div id="comparativa-total" class="total-box">Puntos en la fecha: 0</div>
+      </section>
+
+      <!-- 4. PRÓXIMA FECHA -->
+      <section id="view-proxima" class="view">
+        <h3 id="proxima-titulo" style="margin:0 0 12px; text-align:center;">PRÓXIMA FECHA</h3>
+        <div id="proxima-lista"></div>
+      </section>
+
+      <!-- 5. TABLA TORNEO (CLUBES) -->
+      <section id="view-torneo" class="view">
+        <p style="margin:0 0 10px; font-size:0.84rem; color:var(--texto-suave); text-align:center;">
+          Toca un club para ver sus puntos fecha por fecha
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Club</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody id="torneo-tbody"></tbody>
+          </table>
+        </div>
+        <div id="torneo-detalle" class="club-detalle"></div>
+      </section>
+
+      <!-- 6. TABLA GENERAL -->
+      <section id="view-tabla-gral" class="view">
+        <div class="table-wrap">
+          <table id="tabla-gral-table">
+            <thead id="tabla-gral-thead"></thead>
+            <tbody id="tabla-gral-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. POSICIONES -->
+      <section id="view-posiciones" class="view">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Posición</th>
+                <th>Jugador</th>
+                <th>Puntos</th>
+              </tr>
+            </thead>
+            <tbody id="posiciones-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 8. GANADORES -->
+      <section id="view-ganadores" class="view">
+        <div class="ganadores-banner">🏆 SUPER CAMPEONES 🏆</div>
+        <div id="ganadores-lista"></div>
+      </section>
+
+      <!-- 9. INICIAR SESIÓN PARA PRONOSTICAR -->
+      <section id="view-login" class="view">
+        <h3 style="text-align:center; margin:4px 0 16px; line-height:1.35;">
+          PARA PRONOSTICAR<br />DEBE INICIAR SESIÓN
+        </h3>
+        <div class="form-group">
+          <label for="login-user">USUARIO</label>
+          <input type="text" id="login-user" placeholder="Ingresa tu usuario" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="login-pass">CONTRASEÑA</label>
+          <input type="password" id="login-pass" placeholder="Ingresa tu contraseña" autocomplete="current-password" />
+        </div>
+        <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="hacerLogin()">
+          INICIAR SESIÓN
+        </button>
+        <div id="login-msg" class="msg-box"></div>
+      </section>
+
+      <!-- 10. FORMULARIO PRONOSTICAR -->
+      <section id="view-pronosticar" class="view">
+        <div id="captura-pronostico" style="padding:4px; border-radius:12px;">
+          <div class="controls-row">
+            <select id="select-pron-fecha" onchange="renderFormularioPronostico()"></select>
+          </div>
+          <h3 id="pron-subtitulo" style="text-align:center; margin:6px 0 12px;">PRONÓSTICO</h3>
+          <div id="pron-partidos-lista"></div>
+        </div>
+
+        <div class="pronosticar-actions">
+          <button id="btn-guardar-pron" class="btn btn-primary" onclick="guardarPronostico()">
+            💾 GUARDAR
+          </button>
+          <button id="btn-compartir-pron" class="btn btn-whatsapp" onclick="compartirPronosticoWhatsApp()">
+            📲 COMPARTIR
+          </button>
+        </div>
+        <div id="pron-msg" class="msg-box"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwbLcZgEPKGAj74EQyo_uECTwrFck_exjjxH5zJ--NKRSHgmB9iHCT6IlySmFPkTogl/exec';
+
+    let appData = null;
+    let vistaActual = 'inicio';
+    let usuarioActivo = '';
+
+    function setLoading(show, text = 'Cargando...') {
+      document.getElementById('loading-text').textContent = text;
+      document.getElementById('loading').classList.toggle('active', show);
+    }
+
+    async function cargarDatos(forzar = false) {
+      if (appData && !forzar) return appData;
+      setLoading(true, 'Actualizando planillas...');
+      try {
+        const res = await fetch(`${API_URL}?action=all&t=${Date.now()}`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Error al obtener datos');
+        appData = json;
+        poblarSelectores();
+        return appData;
+      } catch (err) {
+        alert('No se pudieron cargar los datos: ' + err.message);
+        return null;
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function actualizarBarraSuperior() {
+      const btnLeft = document.getElementById('btn-top-left');
+      const btnRight = document.getElementById('btn-top-right');
+      const title = document.getElementById('top-title');
+
+      if (vistaActual === 'inicio') {
+        btnLeft.textContent = 'ACTUALIZAR';
+        btnLeft.className = 'btn btn-light';
+        title.textContent = 'PRODE 2026';
+        btnRight.textContent = 'SALIR';
+        btnRight.className = 'btn btn-danger';
+      } else if (vistaActual === 'pronosticar') {
+        btnLeft.textContent = 'GUARDAR';
+        btnLeft.className = 'btn btn-primary';
+        title.textContent = usuarioActivo || 'Usuario';
+        btnRight.textContent = 'VOLVER';
+        btnRight.className = 'btn btn-light';
+      } else {
+        btnLeft.textContent = 'ACTUALIZAR';
+        btnLeft.className = 'btn btn-light';
+        const titulos = {
+          fixture: 'FIXTURE',
+          pronosticos: 'PRONÓSTICOS',
+          proxima: 'PRÓXIMA FECHA',
+          torneo: 'TORNEO',
+          'tabla-gral': 'TABLA GENERAL',
+          posiciones: 'POSICIONES',
+          ganadores: 'GANADORES',
+          login: 'INICIAR SESIÓN'
+        };
+        title.textContent = titulos[vistaActual] || 'PRODE 2026';
+        btnRight.textContent = 'VOLVER';
+        btnRight.className = 'btn btn-light';
+      }
+    }
+
+    function onTopLeftClick() {
+      if (vistaActual === 'pronosticar') {
+        guardarPronostico();
+      } else {
+        cargarDatos(true).then(() => renderVistaActual());
+      }
+    }
+
+    function onTopRightClick() {
+      if (vistaActual === 'inicio') {
+        if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
+          window.AppInventor.setWebViewString('CERRAR_APP');
+        } else {
+          window.close();
+        }
+      } else {
+        abrirVista('inicio');
+      }
+    }
+
+    async function abrirVista(nombreVista) {
+      if (nombreVista !== 'inicio' && nombreVista !== 'login') {
+        const data = await cargarDatos(false);
+        if (!data) return;
+      }
+
+      vistaActual = nombreVista;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${nombreVista}`).classList.add('active');
+      actualizarBarraSuperior();
+      renderVistaActual();
+    }
+
+    function renderVistaActual() {
+      if (!appData) return;
+      switch (vistaActual) {
+        case 'fixture': renderFixture(); break;
+        case 'pronosticos': renderComparativa(); break;
+        case 'proxima': renderProximaFecha(); break;
+        case 'torneo': renderTorneo(); break;
+        case 'tabla-gral': renderTablaGeneral(); break;
+        case 'posiciones': renderPosiciones(); break;
+        case 'ganadores': renderGanadores(); break;
+        case 'pronosticar': renderFormularioPronostico(); break;
+      }
+    }
+
+    function poblarSelectores() {
+      if (!appData || !appData.fixture) return;
+      const fechas = appData.fixture.fechas || [];
+      const jugadores = appData.fixture.jugadores || [];
+
+      const selFix = document.getElementById('select-fixture-fecha');
+      const selCompF = document.getElementById('select-comp-fecha');
+      const selPronF = document.getElementById('select-pron-fecha');
+      const selCompJ = document.getElementById('select-comp-jugador');
+
+      const prevFix = selFix.value;
+      const prevCompF = selCompF.value;
+      const prevPronF = selPronF.value;
+      const prevCompJ = selCompJ.value;
+
+      const opcionesFechas = fechas.map(f => `<option value="${f.titulo}">${f.titulo}</option>`).join('');
+      selFix.innerHTML = opcionesFechas;
+      selCompF.innerHTML = opcionesFechas;
+      selPronF.innerHTML = opcionesFechas;
+
+      selCompJ.innerHTML = jugadores.map(j => `<option value="${j}">${j}</option>`).join('');
+
+      if (prevFix) selFix.value = prevFix;
+      if (prevCompF) selCompF.value = prevCompF;
+      if (prevPronF) selPronF.value = prevPronF;
+      if (prevCompJ) selCompJ.value = prevCompJ;
+    }
+
+    function renderFixture() {
+      const fechaSel = document.getElementById('select-fixture-fecha').value;
+      const fecha = (appData.fixture.fechas || []).find(f => f.titulo === fechaSel);
+      const cont = document.getElementById('fixture-lista');
+      if (!fecha) {
+        cont.innerHTML = '<p>Sin datos de fecha.</p>';
+        return;
+      }
+
+      cont.innerHTML = fecha.partidos.map(p => `
+        <div class="match-card">
+          <div class="team-name team-local">${p.local}</div>
+          <div class="score-box">
+            <span class="score-pill">${p.golLocal !== '' ? p.golLocal : '-'}</span>
+            <span>vs</span>
+            <span class="score-pill">${p.golVisitante !== '' ? p.golVisitante : '-'}</span>
+          </div>
+          <div class="team-name team-visit">${p.visitante}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderComparativa() {
+      const fechaSel = document.getElementById('select-comp-fecha').value;
+      const jugSel = document.getElementById('select-comp-jugador').value;
+      const fecha = (appData.fixture.fechas || []).find(f => f.titulo === fechaSel);
+      const cont = document.getElementById('comparativa-lista');
+      const totalEl = document.getElementById('comparativa-total');
+
+      if (!fecha || !jugSel) return;
+
+      cont.innerHTML = fecha.partidos.map(p => {
+        const pr = (p.pronosticos && p.pronosticos[jugSel]) ? p.pronosticos[jugSel] : { l: '-', v: '-', pts: '0' };
+        const realTxt = (p.golLocal !== '' || p.golVisitante !== '')
+          ? `${p.golLocal || 0} - ${p.golVisitante || 0}`
+          : 'Pendiente';
+        const pronTxt = (pr.l !== '' || pr.v !== '')
+          ? `${pr.l || '-'} - ${pr.v || '-'}`
+          : 'Sin cargar';
+
+        return `
+          <div class="match-card">
+            <div class="team-name team-local">${p.local}</div>
+            <div class="score-box" style="flex-direction:column; gap:2px;">
+              <span style="font-size:0.72rem; color:#bbf7d0;">Real: ${realTxt}</span>
+              <span class="score-pill" style="width:auto; padding:0 8px; font-size:0.82rem;">Pron: ${pronTxt}</span>
+            </div>
+            <div class="team-name team-visit">${p.visitante}</div>
+            <div class="pts-badge">Puntos: ${pr.pts || 0}</div>
+          </div>
+        `;
+      }).join('');
+
+      const totalFecha = (fecha.totalesUsuarios && fecha.totalesUsuarios[jugSel]) ? fecha.totalesUsuarios[jugSel] : '0';
+      totalEl.textContent = `Total ${jugSel} en ${fechaSel}: ${totalFecha} pts`;
+    }
+
+    function renderProximaFecha() {
+      const pf = appData.proximaFecha || { titulo: 'PRÓXIMA FECHA', partidos: [] };
+      document.getElementById('proxima-titulo').textContent = pf.titulo || 'PRÓXIMA FECHA';
+      const cont = document.getElementById('proxima-lista');
+
+      if (!pf.partidos || pf.partidos.length === 0) {
+        cont.innerHTML = '<p style="text-align:center;">No hay partidos cargados para la próxima fecha.</p>';
+        return;
+      }
+
+      cont.innerHTML = pf.partidos.map(p => `
+        <div class="match-card">
+          <div class="team-name team-local">${p.local}</div>
+          <div class="score-box" style="flex-direction:column; gap:2px;">
+            <span style="font-size:0.74rem; color:#fde047;">${p.dia || ''}</span>
+            <span class="score-pill" style="width:auto; padding:0 8px; font-size:0.8rem;">${p.hora || 'vs'}</span>
+          </div>
+          <div class="team-name team-visit">${p.visitante}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderTorneo() {
+      const clubes = appData.tablaTorneo || [];
+      const tbody = document.getElementById('torneo-tbody');
+      const det = document.getElementById('torneo-detalle');
+      det.style.display = 'none';
+
+      tbody.innerHTML = clubes.map((c, idx) => `
+        <tr class="clickable-row" onclick="mostrarDetalleClub(${idx})">
+          <td><strong>${c.posicion}</strong></td>
+          <td><strong>${c.club}</strong></td>
+          <td><strong>${c.puntos}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function mostrarDetalleClub(idx) {
+      const club = (appData.tablaTorneo || [])[idx];
+      const det = document.getElementById('torneo-detalle');
+      if (!club) return;
+
+      const chips = (club.fechas || []).map((pts, i) => `
+        <span class="fecha-chip">F${i + 1}: ${pts !== '' ? pts : '-'}</span>
+      `).join('');
+
+      det.innerHTML = `
+        <div style="font-weight:900; font-size:1rem;">${club.club} — ${club.puntos} pts (Pos. ${club.posicion})</div>
+        <div class="fechas-chips">${chips}</div>
+      `;
+      det.style.display = 'block';
+    }
+
+    function renderTablaGeneral() {
+      const tg = appData.tablaGeneral || { encabezados: [], filas: [] };
+      const thead = document.getElementById('tabla-gral-thead');
+      const tbody = document.getElementById('tabla-gral-tbody');
+
+      thead.innerHTML = '<tr>' + (tg.encabezados || []).map((h, i) =>
+        `<th class="${i === 0 ? 'sticky-col' : ''}">${h}</th>`
+      ).join('') + '</tr>';
+
+      tbody.innerHTML = (tg.filas || []).map(fila =>
+        '<tr>' + fila.map((celda, i) =>
+          `<td class="${i === 0 ? 'sticky-col' : ''}">${celda}</td>`
+        ).join('') + '</tr>'
+      ).join('');
+    }
+
+    function renderPosiciones() {
+      const pos = appData.posiciones || [];
+      const tbody = document.getElementById('posiciones-tbody');
+      tbody.innerHTML = pos.map(p => `
+        <tr>
+          <td><strong>${p.posicion}</strong></td>
+          <td><strong>${p.jugador}</strong></td>
+          <td><strong>${p.puntos}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderGanadores() {
+      const ganadores = appData.ganadores || [];
+      const cont = document.getElementById('ganadores-lista');
+      if (ganadores.length === 0) {
+        cont.innerHTML = '<p style="text-align:center;">Aún no hay campeones cargados en la hoja GANADORES.</p>';
+        return;
+      }
+
+      cont.innerHTML = ganadores.map((g, index) => {
+        const esReciente = index === 0;
+        return `
+          <div class="winner-card ${esReciente ? 'reciente' : ''}">
+            ${g.foto ? `<img class="winner-foto" src="${g.foto}" alt="${g.titulo}" onerror="this.style.display='none'" />` : ''}
+            <div>
+              <div class="winner-titulo">${g.titulo}</div>
+              ${esReciente ? '<span class="winner-tag">ÚLTIMO CAMPEÓN</span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function hacerLogin() {
+      const user = document.getElementById('login-user').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+      const msg = document.getElementById('login-msg');
+      msg.className = 'msg-box';
+
+      if (!user || !pass) {
+        msg.textContent = 'Completa usuario y contraseña.';
+        msg.className = 'msg-box msg-err';
+        return;
+      }
+
+      setLoading(true, 'Verificando credenciales...');
+      try {
+        const url = `${API_URL}?action=login&user=${encodeURIComponent(user)}&pass=${encodeURIComponent(pass)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+
+        if (json.ok) {
+          usuarioActivo = json.usuario;
+          document.getElementById('login-pass').value = '';
+          msg.style.display = 'none';
+          await abrirVista('pronosticar');
+        } else {
+          msg.textContent = json.mensaje || 'Datos incorrectos.';
+          msg.className = 'msg-box msg-err';
+        }
+      } catch (err) {
+        msg.textContent = 'Error de conexión al validar credenciales.';
+        msg.className = 'msg-box msg-err';
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function renderFormularioPronostico() {
+      const fechaSel = document.getElementById('select-pron-fecha').value;
+      const fecha = (appData.fixture.fechas || []).find(f => f.titulo === fechaSel);
+      const cont = document.getElementById('pron-partidos-lista');
+      const msg = document.getElementById('pron-msg');
+      msg.className = 'msg-box';
+
+      document.getElementById('pron-subtitulo').textContent = `PRONÓSTICO ${fechaSel || ''}`;
+      actualizarBarraSuperior();
+
+      if (!fecha) return;
+
+      cont.innerHTML = fecha.partidos.map((p, idx) => `
+        <div class="match-card">
+          <div class="team-name team-local">${p.local}</div>
+          <div class="score-box">
+            <input type="number" min="0" max="99" class="gol-input" data-idx="${idx}" data-lado="L" placeholder="-" />
+            <span>vs</span>
+            <input type="number" min="0" max="99" class="gol-input" data-idx="${idx}" data-lado="V" placeholder="-" />
+          </div>
+          <div class="team-name team-visit">${p.visitante}</div>
+        </div>
+      `).join('');
+    }
+
+    async function guardarPronostico() {
+      const fechaSel = document.getElementById('select-pron-fecha').value;
+      const msg = document.getElementById('pron-msg');
+      msg.className = 'msg-box';
+
+      if (!usuarioActivo) {
+        msg.textContent = 'Debes iniciar sesión primero.';
+        msg.className = 'msg-box msg-err';
+        return;
+      }
+
+      const goles = [];
+      for (let i = 0; i < 6; i++) {
+        const inpL = document.querySelector(`.gol-input[data-idx="${i}"][data-lado="L"]`);
+        const inpV = document.querySelector(`.gol-input[data-idx="${i}"][data-lado="V"]`);
+        goles.push(inpL ? inpL.value.trim() : '');
+        goles.push(inpV ? inpV.value.trim() : '');
+      }
+
+      setLoading(true, 'Guardando en PRONOSTICOS PRODE...');
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'guardarPronostico',
+            usuario: usuarioActivo,
+            fecha: fechaSel,
+            goles: goles
+          })
+        });
+
+        msg.textContent = `¡Listo! Pronóstico de ${usuarioActivo} (${fechaSel}) enviado.`;
+        msg.className = 'msg-box msg-ok';
+      } catch (err) {
+        msg.textContent = 'Error al enviar el pronóstico: ' + err.message;
+        msg.className = 'msg-box msg-err';
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function compartirPronosticoWhatsApp() {
+      const fechaSel = document.getElementById('select-pron-fecha').value;
+      const fecha = (appData && appData.fixture && appData.fixture.fechas)
+        ? appData.fixture.fechas.find(f => f.titulo === fechaSel)
+        : null;
+
+      let resumenTexto = `⚽ *${fechaSel}* — Jugador: *${usuarioActivo}*\n\n`;
+      if (fecha) {
+        fecha.partidos.forEach((p, i) => {
+          const gL = (document.querySelector(`.gol-input[data-idx="${i}"][data-lado="L"]`)?.value || '-');
+          const gV = (document.querySelector(`.gol-input[data-idx="${i}"][data-lado="V"]`)?.value || '-');
+          resumenTexto += `${p.local} *${gL}* vs *${gV}* ${p.visitante}\n`;
+        });
+      }
+
+      try {
+        const zona = document.getElementById('captura-pronostico');
+        const canvas = await html2canvas(zona, { backgroundColor: '#14532d', scale: 2 });
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        const file = new File([blob], `pronostico_${usuarioActivo}_${fechaSel.replace(/\s+/g, '_')}.png`, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: `Pronóstico ${fechaSel}`,
+            text: resumenTexto,
+            files: [file]
+          });
+          return;
+        }
+      } catch (_) {}
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(resumenTexto)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    cargarDatos(false);
+  </script>
+</body>
+</html>
