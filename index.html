@@ -565,76 +565,116 @@
 
     /* Ganadores */
     .ganadores-banner {
-      position: relative;
-      overflow: hidden;
-      text-align: center;
-      background: linear-gradient(90deg, rgba(250, 204, 21, 0.16), rgba(34, 197, 94, 0.24), rgba(250, 204, 21, 0.16));
-      border: 1px solid rgba(250, 204, 21, 0.55);
-      border-radius: 14px;
-      padding: 11px 10px;
-      margin-bottom: 14px;
-      font-weight: 900;
-      font-size: 1.15rem;
-      color: var(--dorado);
-      letter-spacing: 0.6px;
-      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.14);
-    }
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  background: linear-gradient(
+    115deg,
+    rgba(234, 179, 8, 0.24),
+    rgba(22, 163, 74, 0.34),
+    rgba(250, 204, 21, 0.28)
+  );
+  border: 1.5px solid rgba(250, 204, 21, 0.75);
+  border-radius: 14px;
+  padding: 12px 10px;
+  margin-bottom: 14px;
+  font-weight: 900;
+  font-size: 1.18rem;
+  color: var(--dorado);
+  letter-spacing: 0.7px;
+  animation: pulsoBordeOro 2.2s ease-in-out infinite;
+}
 
-    .ganadores-banner::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 65%;
-      height: 100%;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 255, 255, 0.28),
-        transparent
-      );
-      transform: skewX(-22deg);
-      animation: brilloBanner 3.4s ease-in-out infinite;
-      pointer-events: none;
-    }
+@keyframes pulsoBordeOro {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.25), inset 0 0 8px rgba(250, 204, 21, 0.12);
+    border-color: rgba(250, 204, 21, 0.65);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(250, 204, 21, 0.55), inset 0 0 14px rgba(254, 240, 138, 0.25);
+    border-color: rgba(254, 240, 138, 0.95);
+  }
+}
 
-    @keyframes brilloBanner {
-      0%, 65% { left: -120%; }
-      100% { left: 160%; }
-    }
+/* Destello luminoso que cruza el cartel */
+.ganadores-banner::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -130%;
+  width: 55%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.42),
+    rgba(254, 240, 138, 0.25),
+    transparent
+  );
+  transform: skewX(-24deg);
+  animation: brilloBannerFuerte 2.5s ease-in-out infinite;
+  pointer-events: none;
+}
 
-    .ola-texto {
-      position: relative;
-      z-index: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 1px;
-    }
+@keyframes brilloBannerFuerte {
+  0%, 55% { left: -130%; }
+  100% { left: 165%; }
+}
 
-    .ola-letra {
-      display: inline-block;
-      animation: olaSuave 1.8s ease-in-out infinite;
-      animation-delay: calc(var(--i) * 0.06s);
-      text-shadow: 0 2px 10px rgba(250, 204, 21, 0.35);
-    }
+.ola-texto {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1px;
+}
 
-    .ola-espacio {
-      display: inline-block;
-      width: 6px;
-    }
+.trofeo-anim {
+  display: inline-block;
+  font-size: 1.25rem;
+  margin: 0 4px;
+  animation: trofeoSalto 1.3s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.7));
+}
 
-    @keyframes olaSuave {
-      0%, 100% {
-        transform: translateY(0px) scale(1);
-        color: #facc15;
-      }
-      50% {
-        transform: translateY(-5px) scale(1.08);
-        color: #fef08a;
-      }
-    }
+.trofeo-anim.der {
+  animation-delay: 0.25s;
+}
+
+@keyframes trofeoSalto {
+  0%, 100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.22) rotate(8deg);
+  }
+}
+
+.ola-letra {
+  display: inline-block;
+  animation: olaPotente 1.35s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  animation-delay: calc(var(--i) * 0.055s);
+}
+
+.ola-espacio {
+  display: inline-block;
+  width: 7px;
+}
+
+@keyframes olaPotente {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+    color: #facc15;
+    text-shadow: 0 2px 8px rgba(250, 204, 21, 0.35);
+  }
+  50% {
+    transform: translateY(-7px) rotate(-3deg) scale(1.15);
+    color: #ffffff;
+    text-shadow: 0 0 14px rgba(250, 204, 21, 0.9), 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+}
 
     .winner-card {
       display: flex;
@@ -1063,7 +1103,7 @@
         return `<span class="ola-letra" style="--i:${idx}">${char}</span>`;
       }).join('');
 
-      el.innerHTML = `🏆 ${letrasHtml} 🏆`;
+      el.innerHTML = `<span class="trofeo-anim izq">🏆</span>${letrasHtml}<span class="trofeo-anim der">🏆</span>`;
     }
 
     function poblarSelectores() {
