@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PRODE 2026</title>
+  <title>PRODE 2027</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#14532d">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,7 +39,6 @@
       min-height: 100vh;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
       color: var(--texto);
-      /* Césped sintético: franjas alternadas + textura tipo alfombra */
       background-color: var(--pasto-oscuro);
       background-image:
         repeating-linear-gradient(
@@ -56,7 +55,6 @@
       overflow-x: hidden;
     }
 
-    /* Líneas de cancha de fútbol */
     .cancha-decor {
       position: fixed;
       inset: 12px;
@@ -93,7 +91,7 @@
       z-index: 1;
       max-width: 780px;
       margin: 0 auto;
-      padding: 14px 14px 36px;
+      padding: 12px 12px 32px;
     }
 
     /* Barra superior */
@@ -101,26 +99,34 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       background: var(--panel-bg);
       border: 1px solid var(--card-borde);
       backdrop-filter: blur(8px);
-      padding: 10px 12px;
+      padding: 8px 10px;
       border-radius: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
 
     .topbar-title {
       font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: 0.4px;
+      font-size: clamp(0.76rem, 3.3vw, 1rem);
+      letter-spacing: 0.2px;
       text-align: center;
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .topbar .btn {
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .btn {
@@ -176,7 +182,7 @@
       border: 1px solid var(--card-borde);
       backdrop-filter: blur(8px);
       border-radius: 18px;
-      padding: 16px;
+      padding: 14px;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
@@ -197,7 +203,7 @@
     /* Inicio */
     .hero {
       text-align: center;
-      padding: 10px 6px 18px;
+      padding: 8px 6px 14px;
     }
 
     .hero-badge {
@@ -205,17 +211,17 @@
       background: rgba(34, 197, 94, 0.18);
       border: 1px solid rgba(74, 222, 128, 0.45);
       color: #86efac;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .hero h1 {
-      margin: 4px 0 6px;
-      font-size: 1.7rem;
+      margin: 4px 0 4px;
+      font-size: 1.65rem;
       font-weight: 900;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     }
@@ -223,13 +229,13 @@
     .hero p {
       margin: 0;
       color: var(--texto-suave);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 11px;
+      gap: 10px;
       margin-top: 8px;
     }
 
@@ -237,15 +243,15 @@
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 14px;
-      padding: 16px 12px;
+      padding: 14px 10px;
       color: #ffffff;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
@@ -260,40 +266,55 @@
     }
 
     .menu-btn .icono {
-      font-size: 1.45rem;
+      font-size: 1.35rem;
     }
 
     .menu-btn.destacado {
       grid-column: span 2;
-      background: linear-gradient(135deg, #22c55e, #15803d);
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
       color: #ffffff;
-      border-color: #86efac;
+      border: 2px solid #86efac;
       flex-direction: row;
       justify-content: center;
+      gap: 8px;
+      padding: 14px 16px;
       font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      box-shadow: 0 5px 0 #14532d, 0 8px 18px rgba(34, 197, 94, 0.32);
+    }
+
+    .menu-btn.destacado:hover {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      border-color: #dcfce7;
+    }
+
+    .menu-btn.destacado:active {
+      transform: translateY(2px) scale(0.99);
+      box-shadow: 0 2px 0 #14532d, 0 4px 10px rgba(34, 197, 94, 0.25);
     }
 
     /* Controles y formularios */
     .controls-row {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
+      flex-direction: row;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     select, input[type="text"], input[type="password"], input[type="number"] {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 10px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(255, 255, 255, 0.95);
       color: var(--texto-oscuro);
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
 
     .controls-row > * {
-      flex: 1 1 160px;
+      flex: 1 1 0;
+      min-width: 0;
     }
 
     .form-group {
@@ -308,23 +329,117 @@
       margin-bottom: 5px;
     }
 
-    /* Partidos */
+    /* Partidos generales */
     .match-card {
       background: var(--card-bg);
       border: 1px solid var(--card-borde);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 9px;
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+    }
+
+    /* Tarjeta compacta de Pronósticos con cuadrito de Puntos a un costado */
+    .comp-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-borde);
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .comp-cuerpo {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .comp-equipo-local {
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.82rem;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .comp-equipo-visit {
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.82rem;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .comp-marcadores {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .comp-real {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--texto-suave);
+      line-height: 1.1;
+    }
+
+    .comp-pron {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .comp-puntos-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 46px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      background: rgba(21, 128, 61, 0.34);
+      border: 1px solid rgba(134, 239, 172, 0.45);
+      flex-shrink: 0;
+    }
+
+    .comp-puntos-lbl {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #bbf7d0;
+      line-height: 1;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+    }
+
+    .comp-puntos-val {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #86efac;
+      line-height: 1.1;
     }
 
     .team-name {
       font-weight: 700;
-      font-size: 0.92rem;
-      line-height: 1.25;
+      font-size: 0.88rem;
+      line-height: 1.2;
     }
 
     .team-local {
@@ -339,7 +454,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       font-weight: 900;
     }
 
@@ -347,42 +462,31 @@
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 8px;
-      min-width: 30px;
-      height: 30px;
+      min-width: 28px;
+      height: 28px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
 
     .gol-input {
-      width: 48px !important;
-      height: 38px;
+      width: 46px !important;
+      height: 36px;
       padding: 4px !important;
       text-align: center;
-      font-size: 1rem !important;
-    }
-
-    .pts-badge {
-      grid-column: span 3;
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #86efac;
-      background: rgba(21, 128, 61, 0.28);
-      border-radius: 8px;
-      padding: 3px 8px;
+      font-size: 0.95rem !important;
     }
 
     .total-box {
-      margin-top: 12px;
+      margin-top: 8px;
       background: rgba(34, 197, 94, 0.2);
       border: 1px solid #4ade80;
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 10px;
+      padding: 8px 10px;
       text-align: center;
       font-weight: 900;
-      font-size: 1.05rem;
+      font-size: 0.92rem;
     }
 
     /* Tablas */
@@ -605,7 +709,7 @@
     <!-- Barra superior dinámica -->
     <div class="topbar">
       <button id="btn-top-left" class="btn btn-light" onclick="onTopLeftClick()">ACTUALIZAR</button>
-      <div id="top-title" class="topbar-title">PRODE 2026</div>
+      <div id="top-title" class="topbar-title">PRODE 2027</div>
       <button id="btn-top-right" class="btn btn-danger" onclick="onTopRightClick()">SALIR</button>
     </div>
 
@@ -613,8 +717,8 @@
       <!-- 1. INICIO -->
       <section id="view-inicio" class="view active">
         <div class="hero">
-          <div class="hero-badge">COPA &amp; PRODE • TEMPORADA 2026</div>
-          <h1>⚽ PRODE 2026</h1>
+          <div class="hero-badge">COPA &amp; PRODE • TEMPORADA 2027</div>
+          <h1>⚽ PRODE 2027</h1>
           <p>Fixture, resultados, tablas y pronósticos en tiempo real</p>
         </div>
 
@@ -810,7 +914,7 @@
       if (vistaActual === 'inicio') {
         btnLeft.textContent = 'ACTUALIZAR';
         btnLeft.className = 'btn btn-light';
-        title.textContent = 'PRODE 2026';
+        title.textContent = 'PRODE 2027';
         btnRight.textContent = 'SALIR';
         btnRight.className = 'btn btn-danger';
       } else if (vistaActual === 'pronosticar') {
@@ -827,12 +931,12 @@
           pronosticos: 'PRONÓSTICOS',
           proxima: 'PRÓXIMA FECHA',
           torneo: 'TORNEO',
-          'tabla-gral': 'TABLA GENERAL',
+          'tabla-gral': 'TABLA GRAL',
           posiciones: 'POSICIONES',
           ganadores: 'GANADORES',
           login: 'INICIAR SESIÓN'
         };
-        title.textContent = titulos[vistaActual] || 'PRODE 2026';
+        title.textContent = titulos[vistaActual] || 'PRODE 2027';
         btnRight.textContent = 'VOLVER';
         btnRight.className = 'btn btn-light';
       }
@@ -954,14 +1058,19 @@
           : 'Sin cargar';
 
         return `
-          <div class="match-card">
-            <div class="team-name team-local">${p.local}</div>
-            <div class="score-box" style="flex-direction:column; gap:2px;">
-              <span style="font-size:0.72rem; color:#bbf7d0;">Real: ${realTxt}</span>
-              <span class="score-pill" style="width:auto; padding:0 8px; font-size:0.82rem;">Pron: ${pronTxt}</span>
+          <div class="comp-card">
+            <div class="comp-cuerpo">
+              <div class="comp-equipo-local">${p.local}</div>
+              <div class="comp-marcadores">
+                <span class="comp-real">Real: ${realTxt}</span>
+                <span class="comp-pron">Pron: ${pronTxt}</span>
+              </div>
+              <div class="comp-equipo-visit">${p.visitante}</div>
             </div>
-            <div class="team-name team-visit">${p.visitante}</div>
-            <div class="pts-badge">Puntos: ${pr.pts || 0}</div>
+            <div class="comp-puntos-box">
+              <span class="comp-puntos-lbl">Puntos</span>
+              <span class="comp-puntos-val">${pr.pts !== undefined && pr.pts !== '' ? pr.pts : 0}</span>
+            </div>
           </div>
         `;
       }).join('');
@@ -1212,12 +1321,15 @@
     }
 
     cargarDatos(false);
-      if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
-  });
-}
-  </script>
 
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW error:', err));
+      });
+    }
+  </script>
 </body>
 </html>
+```[cite: 12]
+
+Súbelo a GitHub, espera un par de minutos a que se actualice GitHub Pages y me contás cómo queda en la pantalla del celular.
